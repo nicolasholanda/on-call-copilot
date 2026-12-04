@@ -1,0 +1,50 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: payment-service
+    folder: on-call
+    interval: 10s
+    rules:
+      - uid: payment-service-errors
+        title: payment-service error spike
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 60
+              to: 0
+            datasourceUid: loki
+            model:
+              refId: A
+              queryType: instant
+              expr: sum(count_over_time({app="payment-service", level="ERROR"}[30s]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 5
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          service: payment-service
+          severity: critical
+        annotations:
+          __dashboardUid__: payment-service
+          __panelId__: "1"
+          summary: payment-service is logging errors above threshold
+          description: More than 5 ERROR logs in the last 30 seconds

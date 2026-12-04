@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="5">
+    <title>payment-service · Control Panel</title>
+    <style>
+        body { background: #0f1115; color: #e6e6e6; font-family: system-ui, sans-serif; margin: 0; padding: 32px; }
+        h1 { margin: 0 0 4px; font-size: 22px; }
+        .subtitle { color: #8b8f98; margin-bottom: 24px; }
+        .status { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 600; margin-bottom: 8px; }
+        .OK { background: #123d24; color: #4ade80; }
+        .DEGRADED { background: #3d3212; color: #facc15; }
+        .DOWN { background: #3d1212; color: #f87171; }
+        .current { color: #8b8f98; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; max-width: 900px; }
+        .card { background: #181b22; border: 1px solid #262a33; border-radius: 10px; padding: 16px; }
+        .card.active { border-color: #f87171; }
+        .card h3 { margin: 0 0 6px; font-size: 16px; }
+        .card p { margin: 0 0 14px; color: #8b8f98; font-size: 14px; }
+        button { width: 100%; padding: 10px; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; background: #dc2626; color: #fff; }
+        button.reset { background: #2563eb; width: auto; padding: 10px 24px; }
+        .actions { margin-top: 24px; display: flex; gap: 16px; align-items: center; }
+        a { color: #60a5fa; }
+    </style>
+</head>
+<body>
+<h1>payment-service</h1>
+<div class="subtitle">Failure scenario control panel</div>
+
+<div class="status" th:classappend="${status}" th:text="${status}">OK</div>
+<div class="current">Active scenario: <strong th:text="${current.label}">Healthy</strong></div>
+
+<div class="grid">
+    <div class="card" th:each="scenario : ${scenarios}" th:classappend="${scenario == current} ? 'active'">
+        <h3 th:text="${scenario.label}">Scenario</h3>
+        <p th:text="${scenario.description}">Description</p>
+        <form th:action="@{/scenarios/{name}(name=${scenario.name()})}" method="post">
+            <button type="submit">Trigger</button>
+        </form>
+    </div>
+</div>
+
+<div class="actions">
+    <form th:action="@{/scenarios/reset}" method="post">
+        <button class="reset" type="submit">Reset to healthy</button>
+    </form>
+    <a th:href="${grafanaUrl} + '/explore'" target="_blank">Open logs in Grafana</a>
+    <a th:href="${grafanaUrl} + '/alerting/list'" target="_blank">Open alert rules</a>
+</div>
+</body>
+</html>

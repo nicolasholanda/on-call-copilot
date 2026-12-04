@@ -1,0 +1,12 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: payment-service
+
+loki:
+  url: http://localhost:3100/loki/api/v1/push
+
+grafana:
+  url: http://localhost:3000

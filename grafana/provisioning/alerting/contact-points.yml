@@ -1,0 +1,11 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: on-call-agent
+    receivers:
+      - uid: on-call-agent-webhook
+        type: webhook
+        settings:
+          url: http://host.docker.internal:8080/alerts
+          httpMethod: POST
