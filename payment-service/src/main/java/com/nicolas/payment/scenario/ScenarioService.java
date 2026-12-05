@@ -27,4 +27,15 @@ public class ScenarioService {
     public void reset() {
         activate(Scenario.NONE);
     }
+
+    public boolean apply(RemediationAction action) {
+        Scenario active = current.get();
+        if (action.getFixes() != active) {
+            log.warn("Remediation {} applied but had no effect on scenario {}", action, active);
+            return false;
+        }
+        log.info("Remediation {} applied, scenario {} resolved", action, active);
+        reset();
+        return true;
+    }
 }

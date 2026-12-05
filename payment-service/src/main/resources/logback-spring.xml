@@ -11,7 +11,7 @@
         </labels>
         <structuredMetadata>off</structuredMetadata>
         <message>
-            <pattern>%-5level [%thread] %logger{20} - %msg%n%ex</pattern>
+            <pattern>%-5level [%thread] %logger{20} - %msg%n%ex{8}</pattern>
         </message>
         <http>
             <url>${LOKI_URL}</url>

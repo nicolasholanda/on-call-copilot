@@ -19,3 +19,32 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
+
+  mcp-grafana:
+    image: grafana/mcp-grafana:2.5.0
+    depends_on:
+      - grafana
+    entrypoint:
+      - /app/mcp-grafana
+      - -t
+      - streamable-http
+      - --address
+      - 0.0.0.0:8000
+      - --enabled-tools
+      - loki
+      - --disable-write
+      - --allowed-hosts
+      - "*"
+    environment:
+      GRAFANA_URL: http://grafana:3000
+    ports:
+      - "8000:8000"
+
+  pgvector:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: oncall
+      POSTGRES_USER: oncall
+      POSTGRES_PASSWORD: oncall
+    ports:
+      - "5433:5432"
